@@ -1,3 +1,5 @@
+import { PSG_WEEKLY_MENU } from "./psg-weekly-menu";
+
 export type Weekday =
   | "sunday"
   | "monday"
@@ -313,10 +315,18 @@ const WEEKLY_MENU_SOURCE: DayMenu[] = [
   },
 ];
 
-export const WEEKLY_MENU: DayMenu[] = WEEKLY_MENU_SOURCE.map((day, index) => {
-  const nextDay = WEEKLY_MENU_SOURCE[(index + 1) % WEEKLY_MENU_SOURCE.length];
-  return { ...day, meals: nextDay.meals };
-});
+export const WEEKLY_MENU: DayMenu[] = PSG_WEEKLY_MENU.map((day) => ({
+  key: day.day.toLowerCase() as Weekday,
+  label: day.day,
+  short: day.day.slice(0, 3),
+  meals: [
+    EARLY([dish(day.early)]),
+    BREAKFAST([dish(day.morning)]),
+    LUNCH([dish(day.afternoon)]),
+    SNACKS([dish(day.evening)]),
+    DINNER([dish(day.dinner)]),
+  ],
+}));
 
 export const MENU_NOTICE = "Tokens must be purchased online. Menu is subject to availability.";
 

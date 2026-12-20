@@ -124,6 +124,7 @@ export function TopBar() {
   const isStaff = pathname.startsWith("/staff");
   const isMenu = pathname.startsWith("/menu");
   const isComplaints = pathname === "/complaints" || pathname.startsWith("/staff/complaints");
+  const isLeave = pathname === "/leave" || pathname.startsWith("/staff/leaves");
 
   return (
     <header className="sticky top-0 z-20 border-b border-border/70 bg-background/80 shadow-[0_14px_30px_rgba(52,37,27,0.1)] backdrop-blur-xl">
@@ -139,21 +140,31 @@ export function TopBar() {
             </span>
           </span>
         </Link>
-        <nav className="panel-3d flex shrink-0 rounded-full p-1 text-xs font-semibold sm:text-sm">
-          <Link to="/" className={navClass(!isStaff && !isMenu && !isComplaints)}>
+        <nav className="panel-3d flex max-w-[58vw] shrink-0 overflow-x-auto rounded-full p-1 text-xs font-semibold sm:max-w-none sm:text-sm">
+          <Link to="/" className={navClass(!isStaff && !isMenu && !isComplaints && !isLeave)}>
             Student
           </Link>
           {isStaff ? (
-            <Link to="/staff/complaints" className={navClass(pathname.startsWith("/staff/complaints"))}>
-              Hostel Complaints
-            </Link>
+            <>
+              <Link to="/staff/complaints" className={navClass(pathname.startsWith("/staff/complaints"))}>
+                Hostel Complaints
+              </Link>
+              <Link to="/staff/leaves" className={navClass(pathname.startsWith("/staff/leaves"))}>
+                Leave Requests
+              </Link>
+            </>
           ) : (
-            <Link to="/complaints" className={navClass(isComplaints)}>
-              Complaints
-            </Link>
+            <>
+              <Link to="/complaints" className={navClass(isComplaints)}>
+                Complaints
+              </Link>
+              <Link to="/leave" className={navClass(isLeave)}>
+                HMS Leave
+              </Link>
+            </>
           )}
           <Link to="/menu" className={navClass(isMenu)}>
-            Menu
+            Weekly Mess Menu
           </Link>
           <Link to="/staff" className={navClass(isStaff && !pathname.startsWith("/staff/complaints"))}>
             Staff

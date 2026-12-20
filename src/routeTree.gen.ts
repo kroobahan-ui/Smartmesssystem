@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ComplaintsRouteImport } from './routes/complaints'
+import { Route as LeaveRouteImport } from './routes/leave'
 import { Route as MenuRouteImport } from './routes/menu'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as StaffComplaintsRouteImport } from './routes/staff/complaints'
+import { Route as StaffLeavesRouteImport } from './routes/staff/leaves'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const ComplaintsRoute = ComplaintsRouteImport.update({
   id: '/complaints',
   path: '/complaints',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaveRoute = LeaveRouteImport.update({
+  id: '/leave',
+  path: '/leave',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MenuRoute = MenuRouteImport.update({
@@ -40,41 +47,74 @@ const StaffComplaintsRoute = StaffComplaintsRouteImport.update({
   path: '/complaints',
   getParentRoute: () => StaffRoute,
 } as any)
+const StaffLeavesRoute = StaffLeavesRouteImport.update({
+  id: '/leaves',
+  path: '/leaves',
+  getParentRoute: () => StaffRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/complaints': typeof ComplaintsRoute
+  '/leave': typeof LeaveRoute
   '/menu': typeof MenuRoute
   '/staff': typeof StaffRouteWithChildren
   '/staff/complaints': typeof StaffComplaintsRoute
+  '/staff/leaves': typeof StaffLeavesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/complaints': typeof ComplaintsRoute
+  '/leave': typeof LeaveRoute
   '/menu': typeof MenuRoute
   '/staff': typeof StaffRouteWithChildren
   '/staff/complaints': typeof StaffComplaintsRoute
+  '/staff/leaves': typeof StaffLeavesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/complaints': typeof ComplaintsRoute
+  '/leave': typeof LeaveRoute
   '/menu': typeof MenuRoute
   '/staff': typeof StaffRouteWithChildren
   '/staff/complaints': typeof StaffComplaintsRoute
+  '/staff/leaves': typeof StaffLeavesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/complaints' | '/menu' | '/staff' | '/staff/complaints'
+  fullPaths:
+    | '/'
+    | '/complaints'
+    | '/leave'
+    | '/menu'
+    | '/staff'
+    | '/staff/complaints'
+    | '/staff/leaves'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/complaints' | '/menu' | '/staff' | '/staff/complaints'
+  to:
+    | '/'
+    | '/complaints'
+    | '/leave'
+    | '/menu'
+    | '/staff'
+    | '/staff/complaints'
+    | '/staff/leaves'
   id:
-    '__root__' | '/' | '/complaints' | '/menu' | '/staff' | '/staff/complaints'
+    | '__root__'
+    | '/'
+    | '/complaints'
+    | '/leave'
+    | '/menu'
+    | '/staff'
+    | '/staff/complaints'
+    | '/staff/leaves'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ComplaintsRoute: typeof ComplaintsRoute
+  LeaveRoute: typeof LeaveRoute
   MenuRoute: typeof MenuRoute
   StaffRoute: typeof StaffRouteWithChildren
 }
@@ -93,6 +133,13 @@ declare module '@tanstack/react-router' {
       path: '/complaints'
       fullPath: '/complaints'
       preLoaderRoute: typeof ComplaintsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leave': {
+      id: '/leave'
+      path: '/leave'
+      fullPath: '/leave'
+      preLoaderRoute: typeof LeaveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/menu': {
@@ -116,15 +163,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffComplaintsRouteImport
       parentRoute: typeof StaffRoute
     }
+    '/staff/leaves': {
+      id: '/staff/leaves'
+      path: '/leaves'
+      fullPath: '/staff/leaves'
+      preLoaderRoute: typeof StaffLeavesRouteImport
+      parentRoute: typeof StaffRoute
+    }
   }
 }
 
 interface StaffRouteChildren {
   StaffComplaintsRoute: typeof StaffComplaintsRoute
+  StaffLeavesRoute: typeof StaffLeavesRoute
 }
 
 const StaffRouteChildren: StaffRouteChildren = {
   StaffComplaintsRoute: StaffComplaintsRoute,
+  StaffLeavesRoute: StaffLeavesRoute,
 }
 
 const StaffRouteWithChildren = StaffRoute._addFileChildren(StaffRouteChildren)
@@ -132,6 +188,7 @@ const StaffRouteWithChildren = StaffRoute._addFileChildren(StaffRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ComplaintsRoute: ComplaintsRoute,
+  LeaveRoute: LeaveRoute,
   MenuRoute: MenuRoute,
   StaffRoute: StaffRouteWithChildren,
 }

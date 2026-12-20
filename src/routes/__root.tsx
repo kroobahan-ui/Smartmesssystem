@@ -153,7 +153,7 @@ function AuthGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!authenticated || !role) return;
-    if (role === "student" && pathname === "/staff") {
+    if (role === "student" && pathname.startsWith("/staff")) {
       void router.navigate({ to: "/" });
     } else if (
       role === "staff" &&
@@ -167,7 +167,7 @@ function AuthGate({ children }: { children: ReactNode }) {
 
   if (authenticated) {
     if (
-      (role === "student" && pathname === "/staff") ||
+      (role === "student" && pathname.startsWith("/staff")) ||
       (role === "staff" && pathname !== "/staff" && !pathname.startsWith("/staff/") && pathname !== "/menu")
     ) {
       return <LaunchScreen />;
@@ -229,7 +229,9 @@ function AuthGate({ children }: { children: ReactNode }) {
       if (role === "staff") {
         void router.navigate({ to: pathname.startsWith("/staff/") ? pathname : "/staff" });
       } else {
-        void router.navigate({ to: pathname === "/complaints" || pathname === "/menu" ? pathname : "/" });
+        void router.navigate({
+          to: pathname === "/complaints" || pathname === "/menu" || pathname === "/leave" ? pathname : "/",
+        });
       }
     }, 1100);
   };

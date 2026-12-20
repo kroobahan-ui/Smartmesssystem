@@ -269,6 +269,22 @@ function StudentDashboard() {
             </p>
           </Card>
 
+          <Card delay={135}>
+            <div className="flex items-center justify-between">
+              <Label>Student services</Label>
+              <span className="font-mono text-[11px] text-muted-foreground">HMS</span>
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Apply for hostel leave and follow the parent-to-staff approval steps.
+            </p>
+            <Link
+              to="/leave"
+              className="btn-secondary-3d mt-4 inline-flex w-full items-center justify-center rounded-xl px-3 py-2.5 text-sm font-semibold"
+            >
+              Open HMS Leave Portal
+            </Link>
+          </Card>
+
           <Card delay={150}>
             <div className="flex items-center justify-between">
               <Label>Weekly menu</Label>

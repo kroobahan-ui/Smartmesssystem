@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Footer, TopBar } from "@/components/mess/ui";
-import { WeeklyMenuBoard } from "@/components/mess/weekly-menu";
+import { PsgWeeklyMenuBoard } from "@/components/mess/psg-weekly-menu";
 
 export const Route = createFileRoute("/menu")({
   head: () => ({
@@ -25,7 +25,7 @@ function WeeklyMenuPage() {
     <div className="min-h-screen">
       <TopBar />
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        <WeeklyMenuBoard />
+        <PsgWeeklyMenuBoard />
       </main>
       <Footer />
     </div>

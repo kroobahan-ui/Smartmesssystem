@@ -42,7 +42,7 @@ const STATUSES: ItemStatus[] = ["preparing", "ready", "low", "finished"];
 
 function StaffDashboard() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  if (pathname.startsWith("/staff/complaints")) return <Outlet />;
+  if (pathname.startsWith("/staff/complaints") || pathname.startsWith("/staff/leaves")) return <Outlet />;
 
   const state = useMessState();
   const [activeMeal, setActiveMeal] = useState<MealKey>("lunch");
