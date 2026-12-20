@@ -76,3 +76,7 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Deploy to Vercel
+
+Import [kroobahan-ui/Smartmesssystem](https://github.com/kroobahan-ui/Smartmesssystem) in Vercel and deploy the `main` branch. The project is configured for Vercel's Nitro output; use `npm run build` as the build command. Vercel will provide a live `*.vercel.app` URL after deployment. The GitHub repository URL itself displays this README and is not the website.
