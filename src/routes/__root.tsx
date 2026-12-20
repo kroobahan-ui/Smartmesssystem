@@ -155,13 +155,21 @@ function AuthGate({ children }: { children: ReactNode }) {
     if (!authenticated || !role) return;
     if (role === "student" && pathname === "/staff") {
       void router.navigate({ to: "/" });
-    } else if (role === "staff" && pathname !== "/staff") {
+    } else if (
+      role === "staff" &&
+      pathname !== "/staff" &&
+      !pathname.startsWith("/staff/") &&
+      pathname !== "/menu"
+    ) {
       void router.navigate({ to: "/staff" });
     }
   }, [authenticated, pathname, role, router]);
 
   if (authenticated) {
-    if ((role === "student" && pathname === "/staff") || (role === "staff" && pathname !== "/staff")) {
+    if (
+      (role === "student" && pathname === "/staff") ||
+      (role === "staff" && pathname !== "/staff" && !pathname.startsWith("/staff/") && pathname !== "/menu")
+    ) {
       return <LaunchScreen />;
     }
     return children;
@@ -178,11 +186,11 @@ function AuthGate({ children }: { children: ReactNode }) {
           <h1 className="mt-2 font-display text-4xl font-bold tracking-tight">Choose your access</h1>
           <p className="mt-2 text-sm text-muted-foreground">Are you entering as a student or staff member?</p>
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
-            <button type="button" onClick={() => setRole("student")} className="role-choice role-choice-student rounded-2xl px-4 py-4 text-left font-semibold">
+            <button type="button" onClick={() => { setRole("student"); setRollNumber("demo"); setPassword("demo"); }} className="role-choice role-choice-student rounded-2xl px-4 py-4 text-left font-semibold">
               <span className="block text-lg">Student</span>
               <span className="mt-1 block text-xs font-normal text-muted-foreground">Roll number login</span>
             </button>
-            <button type="button" onClick={() => setRole("staff")} className="role-choice role-choice-staff rounded-2xl px-4 py-4 text-left font-semibold">
+            <button type="button" onClick={() => { setRole("staff"); setRollNumber("demo"); setPassword("demo"); }} className="role-choice role-choice-staff rounded-2xl px-4 py-4 text-left font-semibold">
               <span className="block text-lg">Staff</span>
               <span className="mt-1 block text-xs font-normal text-muted-foreground">Staff ID login</span>
             </button>
@@ -195,26 +203,34 @@ function AuthGate({ children }: { children: ReactNode }) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const normalizedRollNumber = rollNumber.trim().toUpperCase();
+    const isDemoAccess = normalizedRollNumber === "DEMO" && password.toLowerCase() === "demo";
     const idPattern = role === "student" ? /^\d{7}$/ : /^\d{6}$/;
     const idLabel = role === "student" ? "roll number" : "staff ID";
-    if (!idPattern.test(normalizedRollNumber)) {
-      setError(`Invalid ${idLabel}. It must contain exactly ${role === "student" ? 7 : 6} digits.`);
+    if (!isDemoAccess && !idPattern.test(normalizedRollNumber)) {
+      setError(`Invalid ${idLabel}. It must contain exactly ${role === "student" ? 7 : 6} digits, or use demo/demo.`);
       return;
     }
-    if (role === "student" && !/^\d{6}$/.test(password)) {
+    if (!isDemoAccess && role === "student" && !/^\d{6}$/.test(password)) {
       setError("Invalid password. It must contain exactly 6 digits.");
       return;
     }
-    if (role === "staff" && password !== STAFF_ACCESS_PASSWORD) {
-      setError("Invalid staff password. Use the staff access password.");
+    if (!isDemoAccess && role === "staff" && password !== STAFF_ACCESS_PASSWORD) {
+      setError("Invalid staff password. Use the staff access password or demo/demo.");
       return;
     }
     localStorage.setItem("smartmess.rollNumber", normalizedRollNumber);
+    if (role === "staff") {
+      localStorage.setItem("smartmess.staffKey", isDemoAccess ? "demo" : password);
+    }
     setLaunching(true);
     window.setTimeout(() => {
       setLaunching(false);
       setAuthenticated(true);
-      void router.navigate({ to: role === "staff" ? "/staff" : "/" });
+      if (role === "staff") {
+        void router.navigate({ to: pathname.startsWith("/staff/") ? pathname : "/staff" });
+      } else {
+        void router.navigate({ to: pathname === "/complaints" || pathname === "/menu" ? pathname : "/" });
+      }
     }, 1100);
   };
 
@@ -256,7 +272,7 @@ function AuthGate({ children }: { children: ReactNode }) {
               <input
                 value={rollNumber}
                 onChange={(event) => setRollNumber(event.target.value)}
-                placeholder={role === "student" ? "1234567" : "654321"}
+                placeholder="demo"
                 inputMode="numeric"
                 autoComplete="username"
                 autoFocus
@@ -271,7 +287,7 @@ function AuthGate({ children }: { children: ReactNode }) {
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder={role === "staff" ? "psgitech" : "6-digit password"}
+                placeholder="demo"
                 inputMode={role === "staff" ? "text" : "numeric"}
                 autoComplete="current-password"
                 className="auth-input w-full rounded-2xl border bg-background/70 px-4 py-3.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60"

@@ -111,9 +111,19 @@ export function Meter({ value, max, status }: { value: number; max: number; stat
   );
 }
 
+function navClass(active: boolean) {
+  return `rounded-full px-3 py-1.5 transition-all ${
+    active
+      ? "bg-ink text-ink-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_8px_16px_rgba(22,18,15,0.18)]"
+      : "text-muted-foreground hover:text-foreground"
+  }`;
+}
+
 export function TopBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isStaff = pathname.startsWith("/staff");
+  const isMenu = pathname.startsWith("/menu");
+  const isComplaints = pathname === "/complaints" || pathname.startsWith("/staff/complaints");
 
   return (
     <header className="sticky top-0 z-20 border-b border-border/70 bg-background/80 shadow-[0_14px_30px_rgba(52,37,27,0.1)] backdrop-blur-xl">
@@ -129,25 +139,23 @@ export function TopBar() {
             </span>
           </span>
         </Link>
-        <nav className="panel-3d flex shrink-0 rounded-full p-1 text-sm font-semibold">
-          <Link
-            to="/"
-            className={`rounded-full px-3 py-1.5 transition-all ${
-              isStaff
-                ? "text-muted-foreground hover:text-foreground"
-                : "bg-ink text-ink-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_8px_16px_rgba(22,18,15,0.18)]"
-            }`}
-          >
+        <nav className="panel-3d flex shrink-0 rounded-full p-1 text-xs font-semibold sm:text-sm">
+          <Link to="/" className={navClass(!isStaff && !isMenu && !isComplaints)}>
             Student
           </Link>
-          <Link
-            to="/staff"
-            className={`rounded-full px-3 py-1.5 transition-all ${
-              isStaff
-                ? "bg-ink text-ink-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_8px_16px_rgba(22,18,15,0.18)]"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
+          {isStaff ? (
+            <Link to="/staff/complaints" className={navClass(pathname.startsWith("/staff/complaints"))}>
+              Hostel Complaints
+            </Link>
+          ) : (
+            <Link to="/complaints" className={navClass(isComplaints)}>
+              Complaints
+            </Link>
+          )}
+          <Link to="/menu" className={navClass(isMenu)}>
+            Menu
+          </Link>
+          <Link to="/staff" className={navClass(isStaff && !pathname.startsWith("/staff/complaints"))}>
             Staff
           </Link>
         </nav>

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
   availabilitySummary,
@@ -16,6 +16,7 @@ import {
   type MealKey,
 } from "@/lib/mess-store";
 import { Card, Footer, Label, Meter, StatusChip, TONE_DOT, TopBar } from "@/components/mess/ui";
+import { getDayMenu, weekdayFromDate } from "@/lib/weekly-menu";
 
 export const Route = createFileRoute("/staff")({
   head: () => ({
@@ -40,6 +41,9 @@ const MEAL_ORDER: MealKey[] = ["breakfast", "lunch", "dinner"];
 const STATUSES: ItemStatus[] = ["preparing", "ready", "low", "finished"];
 
 function StaffDashboard() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  if (pathname.startsWith("/staff/complaints")) return <Outlet />;
+
   const state = useMessState();
   const [activeMeal, setActiveMeal] = useState<MealKey>("lunch");
   const [toast, setToast] = useState<string | null>(null);
@@ -234,23 +238,27 @@ function StaffDashboard() {
           <Card delay={180}>
             <div className="flex items-center justify-between">
               <Label>Today's menu</Label>
-              <span className="font-mono text-[11px] text-muted-foreground">all meals</span>
+              <span className="font-mono text-[11px] text-muted-foreground">{getDayMenu(weekdayFromDate()).label}</span>
             </div>
             <div className="mt-3 space-y-3">
-              {MEAL_ORDER.map((key) => (
-                <div key={key}>
+              {getDayMenu(weekdayFromDate()).meals.map((meal) => (
+                <div key={meal.key}>
                   <p className="font-display text-sm font-bold">
-                    {state.meals[key].label}{" "}
-                    <span className="font-mono text-[11px] font-normal text-muted-foreground">
-                      {state.meals[key].window}
-                    </span>
+                    {meal.label}{" "}
+                    <span className="font-mono text-[11px] font-normal text-muted-foreground">{meal.time}</span>
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {state.meals[key].items.map((i) => i.name).join(" · ")}
+                    {meal.dishes.map((item) => item.name).join(" · ")}
                   </p>
                 </div>
               ))}
             </div>
+            <Link
+              to="/menu"
+              className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-soft px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Open weekly menu
+            </Link>
           </Card>
 
           <Card delay={220}>

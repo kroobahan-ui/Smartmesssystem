@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
   availabilitySummary,
@@ -12,6 +12,7 @@ import {
   waitMinutes,
   type MealKey,
 } from "@/lib/mess-store";
+import { getDayMenu, weekdayFromDate } from "@/lib/weekly-menu";
 import { Card, FoodPhoto, Footer, Label, Meter, StatusChip, TONE_DOT, TopBar } from "@/components/mess/ui";
 
 export const Route = createFileRoute("/")({
@@ -63,6 +64,16 @@ function StudentDashboard() {
   const position = token ? queuePositionForToken(state.queueSize, token.joinedAtQueueSize) : 0;
   const myWait = token ? waitMinutes(position) : 0;
   const mealAlerts = state.alerts.filter((a) => a.meal === activeMeal);
+  const todayMenu = getDayMenu(weekdayFromDate());
+  const menuSlot = todayMenu.meals.find((slot) => slot.key === activeMeal);
+  const menuItems = menuSlot?.dishes ?? [];
+  const featuredDishes = menuItems.slice(0, 5);
+  const featuredPhotoIds =
+    activeMeal === "breakfast"
+      ? ["b1", "b2", "b3", "b4", "b1"]
+      : activeMeal === "lunch"
+        ? ["l1", "l2", "l3", "l4", "l5"]
+        : ["d1", "d2", "d3", "d4", "d1"];
 
   const handleLeaveQueue = () => {
     leaveQueue();
@@ -95,11 +106,11 @@ function StudentDashboard() {
             <div className="pointer-events-none absolute -right-4 bottom-0 size-28 rounded-full bg-amber/20 blur-xl" />
             <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-white/10 to-transparent" />
             <div className="food-floaters pointer-events-none absolute right-5 top-4 hidden md:flex">
-              <FoodPhoto id="l1" name="Rajma Chawal" className="food-floater food-floater-one size-14 rounded-full" />
-              <FoodPhoto id="l3" name="Dal Tadka" className="food-floater food-floater-two size-16 rounded-full" />
-              <FoodPhoto id="l6" name="Salad" className="food-floater food-floater-three size-12 rounded-full" />
-              <FoodPhoto id="d1" name="Paneer Butter Masala" className="food-floater food-floater-four size-10 rounded-full" />
-              <FoodPhoto id="d4" name="Gulab Jamun" className="food-floater food-floater-five size-11 rounded-full" />
+              <FoodPhoto id={featuredPhotoIds[0]} name={featuredDishes[0]?.name ?? "Today's menu"} className="food-floater food-floater-one size-14 rounded-full" />
+              <FoodPhoto id={featuredPhotoIds[1]} name={featuredDishes[1]?.name ?? "Today's menu"} className="food-floater food-floater-two size-16 rounded-full" />
+              <FoodPhoto id={featuredPhotoIds[2]} name={featuredDishes[2]?.name ?? "Today's menu"} className="food-floater food-floater-three size-12 rounded-full" />
+              <FoodPhoto id={featuredPhotoIds[3]} name={featuredDishes[3]?.name ?? "Today's menu"} className="food-floater food-floater-four size-10 rounded-full" />
+              <FoodPhoto id={featuredPhotoIds[4]} name={featuredDishes[4]?.name ?? "Today's menu"} className="food-floater food-floater-five size-11 rounded-full" />
             </div>
             <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
@@ -168,30 +179,35 @@ function StudentDashboard() {
 
           {/* Items */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {meal.items.map((it, i) => (
-              <Card key={it.id} delay={40 + i * 50} className="food-card overflow-hidden p-0">
-                <FoodPhoto id={it.id} name={it.name} className="h-36 rounded-none" />
+            {menuItems.map((dish, i) => {
+              const statusItem = meal.items[i % meal.items.length];
+              return (
+              <Card key={`${activeMeal}-${dish.name}-${i}`} delay={40 + i * 50} className="food-card overflow-hidden p-0">
+                <FoodPhoto id={statusItem.id} name={dish.name} className="h-36 rounded-none" />
                 <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-3">
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-soft text-lg">
-                      {it.emoji}
+                      {statusItem.emoji}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate font-display text-xl font-bold tracking-tight">{it.name}</p>
-                      <p className="truncate text-sm text-muted-foreground">{it.note}</p>
+                      <p className="truncate font-display text-xl font-bold tracking-tight">{dish.name}</p>
+                      <p className="truncate text-sm text-muted-foreground">
+                        {dish.diet === "nonveg" ? "Non-Veg option" : "Today's menu"}
+                      </p>
                     </div>
                   </div>
-                  <StatusChip status={it.status} animate />
+                  <StatusChip status={statusItem.status} animate />
                 </div>
                 <div className="mt-4 flex items-center justify-between font-mono text-xs text-muted-foreground">
                   <span>servings left</span>
-                  <span className="font-medium text-foreground">{it.servings}</span>
+                  <span className="font-medium text-foreground">{statusItem.servings}</span>
                 </div>
-                <Meter value={it.servings} max={it.capacity} status={it.status} />
+                <Meter value={statusItem.servings} max={statusItem.capacity} status={statusItem.status} />
                 </div>
               </Card>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -251,6 +267,22 @@ function StudentDashboard() {
             <p className="mt-3 font-mono text-[11px] text-muted-foreground">
               ~{summary.servings} total servings left
             </p>
+          </Card>
+
+          <Card delay={150}>
+            <div className="flex items-center justify-between">
+              <Label>Weekly menu</Label>
+              <span className="font-mono text-[11px] text-muted-foreground">hostel 3</span>
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              See every weekday grouped by early morning, breakfast, lunch, snacks and dinner.
+            </p>
+            <Link
+              to="/menu"
+              className="btn-secondary-3d mt-4 inline-flex w-full items-center justify-center rounded-xl px-3 py-2.5 text-sm font-semibold"
+            >
+              Open weekly menu
+            </Link>
           </Card>
 
           <Card delay={180}>

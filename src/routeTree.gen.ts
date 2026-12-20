@@ -10,11 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ComplaintsRouteImport } from './routes/complaints'
+import { Route as MenuRouteImport } from './routes/menu'
 import { Route as StaffRouteImport } from './routes/staff'
+import { Route as StaffComplaintsRouteImport } from './routes/staff/complaints'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComplaintsRoute = ComplaintsRouteImport.update({
+  id: '/complaints',
+  path: '/complaints',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MenuRoute = MenuRouteImport.update({
+  id: '/menu',
+  path: '/menu',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StaffRoute = StaffRouteImport.update({
@@ -22,31 +35,48 @@ const StaffRoute = StaffRouteImport.update({
   path: '/staff',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StaffComplaintsRoute = StaffComplaintsRouteImport.update({
+  id: '/complaints',
+  path: '/complaints',
+  getParentRoute: () => StaffRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/staff': typeof StaffRoute
+  '/complaints': typeof ComplaintsRoute
+  '/menu': typeof MenuRoute
+  '/staff': typeof StaffRouteWithChildren
+  '/staff/complaints': typeof StaffComplaintsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/staff': typeof StaffRoute
+  '/complaints': typeof ComplaintsRoute
+  '/menu': typeof MenuRoute
+  '/staff': typeof StaffRouteWithChildren
+  '/staff/complaints': typeof StaffComplaintsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/staff': typeof StaffRoute
+  '/complaints': typeof ComplaintsRoute
+  '/menu': typeof MenuRoute
+  '/staff': typeof StaffRouteWithChildren
+  '/staff/complaints': typeof StaffComplaintsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/staff'
+  fullPaths: '/' | '/complaints' | '/menu' | '/staff' | '/staff/complaints'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/staff'
-  id: '__root__' | '/' | '/staff'
+  to: '/' | '/complaints' | '/menu' | '/staff' | '/staff/complaints'
+  id:
+    '__root__' | '/' | '/complaints' | '/menu' | '/staff' | '/staff/complaints'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  StaffRoute: typeof StaffRoute
+  ComplaintsRoute: typeof ComplaintsRoute
+  MenuRoute: typeof MenuRoute
+  StaffRoute: typeof StaffRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +88,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/complaints': {
+      id: '/complaints'
+      path: '/complaints'
+      fullPath: '/complaints'
+      preLoaderRoute: typeof ComplaintsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/menu': {
+      id: '/menu'
+      path: '/menu'
+      fullPath: '/menu'
+      preLoaderRoute: typeof MenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/staff': {
       id: '/staff'
       path: '/staff'
@@ -65,12 +109,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/staff/complaints': {
+      id: '/staff/complaints'
+      path: '/complaints'
+      fullPath: '/staff/complaints'
+      preLoaderRoute: typeof StaffComplaintsRouteImport
+      parentRoute: typeof StaffRoute
+    }
   }
 }
 
+interface StaffRouteChildren {
+  StaffComplaintsRoute: typeof StaffComplaintsRoute
+}
+
+const StaffRouteChildren: StaffRouteChildren = {
+  StaffComplaintsRoute: StaffComplaintsRoute,
+}
+
+const StaffRouteWithChildren = StaffRoute._addFileChildren(StaffRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  StaffRoute: StaffRoute,
+  ComplaintsRoute: ComplaintsRoute,
+  MenuRoute: MenuRoute,
+  StaffRoute: StaffRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
